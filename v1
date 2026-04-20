@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>INOR — Premium Commercial Real Estate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+/* ─── CSS VARIABLES ──────────────────────────────────────────── */
+:root {
+  --obsidian:    #0a0a0a;
+  --charcoal:    #141414;
+  --surface:     #1a1a1a;
+  --white:       #f5f3ef;
+  --white-dim:   rgba(245,243,239,.55);
+  --gold:        #c9a96e;
+  --gold-light:  #dfc08a;
+  --silver:      #8a8a8a;
+  --line:        rgba(245,243,239,.1);
+  --serif:       'Cormorant Garamond', Georgia, serif;
+  --sans:        'Manrope', system-ui, sans-serif;
+  --ease-expo:   cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-circ:   cubic-bezier(0.55, 0, 0.1, 1);
+}
+
+/* ─── RESET ──────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--obsidian);
+  color: var(--white);
+  font-family: var(--sans);
+  font-weight: 300;
+  cursor: none;
+  overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; width: 100%; }
+button { cursor: none; border: none; background: none; font-family: inherit; color: inherit; }
+
+/* ─── CUSTOM CURSOR ──────────────────────────────────────────── */
+#cursor {
+  position: fixed; top: 0; left: 0; z-index: 9999;
+  pointer-events: none; mix-blend-mode: difference;
+  transition: opacity .3s;
+}
+#cursor-dot {
+  position: absolute;
+  width: 8px; height: 8px;
+  background: var(--white);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width .25s var(--ease-expo), height .25s var(--ease-expo);
+}
+#cursor-ring {
+  position: absolute;
+  width: 44px; height: 44px;
+  border: 1px solid rgba(245,243,239,.5);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width .4s var(--ease-expo), height .4s var(--ease-expo), border-color .3s;
+}
+#cursor-label {
+  position: absolute;
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--white);
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity .25s;
+  white-space: nowrap;
+}
+body.cursor-hover #cursor-ring { width: 80px; height: 80px; border-color: var(--gold); }
+body.cursor-hover #cursor-dot  { width: 4px; height: 4px; }
+body.cursor-drag  #cursor-ring { width: 90px; height: 90px; border-color: var(--gold); }
+body.cursor-drag  #cursor-label { opacity: 1; }
+
+/* ─── SCROLLBAR ──────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 2px; }
+::-webkit-scrollbar-track { background: var(--obsidian); }
+::-webkit-scrollbar-thumb { background: var(--gold); }
+
+/* ─── NOISE OVERLAY ──────────────────────────────────────────── */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 9000;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity: .4;
+}
+
+/* ─── HEADER ─────────────────────────────────────────────────── */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 800;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px;
+  height: 80px;
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  background: rgba(10,10,10,.55);
+  border-bottom: 1px solid var(--line);
+  transition: background .4s, height .4s;
+}
+header.scrolled { height: 64px; background: rgba(10,10,10,.82); }
+
+.logo {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: .25em;
+  color: var(--white);
+  position: relative;
+}
+.logo::after {
+  content: '';
+  position: absolute; bottom: -2px; left: 0;
+  width: 0; height: 1px;
+  background: var(--gold);
+  transition: width .4s var(--ease-expo);
+}
+.logo:hover::after { width: 100%; }
+
+nav { display: flex; align-items: center; gap: 40px; }
+
+.nav-item {
+  position: relative;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--white-dim);
+  transition: color .3s;
+  padding: 8px 0;
+}
+.nav-item:hover { color: var(--white); }
+.nav-item::after {
+  content: '';
+  position: absolute; bottom: 0; left: 0;
+  width: 0; height: 1px;
+  background: var(--gold);
+  transition: width .35s var(--ease-expo);
+}
+.nav-item:hover::after { width: 100%; }
+
+/* Dropdown */
+.nav-group { position: relative; }
+.dropdown {
+  position: absolute; top: calc(100% + 20px); left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  background: rgba(20,20,20,.95);
+  backdrop-filter: blur(24px);
+  border: 1px solid var(--line);
+  min-width: 220px;
+  padding: 12px 0;
+  opacity: 0; visibility: hidden;
+  transition: opacity .3s, transform .3s var(--ease-expo), visibility .3s;
+}
+.nav-group:hover .dropdown {
+  opacity: 1; visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+.dropdown a {
+  display: block;
+  padding: 10px 24px;
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--white-dim);
+  transition: color .25s, padding-left .25s;
+  border-left: 2px solid transparent;
+}
+.dropdown a:hover {
+  color: var(--gold);
+  padding-left: 32px;
+  border-left-color: var(--gold);
+}
+
+/* Lang toggle */
+.lang-toggle {
+  display: flex; align-items: center; gap: 2px;
+  border: 1px solid var(--line);
+  padding: 4px;
+  border-radius: 2px;
+}
+.lang-btn {
+  font-size: 10px; font-weight: 600;
+  letter-spacing: .12em;
+  padding: 4px 10px;
+  border-radius: 1px;
+  color: var(--silver);
+  transition: background .25s, color .25s;
+}
+.lang-btn.active {
+  background: var(--gold);
+  color: var(--obsidian);
+}
+
+/* ─── HERO SECTION ───────────────────────────────────────────── */
+#hero {
+  position: relative;
+  height: 100vh; min-height: 700px;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute; inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-expo);
+}
+.slide.active { opacity: 1; }
+
+.slide-bg {
+  position: absolute; inset: -5%;
+  background-size: cover;
+  background-position: center;
+  transform-origin: center center;
+  animation: none;
+}
+.slide.active .slide-bg {
+  animation: kenburns 8s linear forwards;
+}
+@keyframes kenburns {
+  from { transform: scale(1.08); }
+  to   { transform: scale(1); }
+}
+
+/* Gradient overlays */
+.slide::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba(10,10,10,.85) 0%,
+    rgba(10,10,10,.4) 60%,
+    rgba(10,10,10,.1) 100%
+  );
+}
+.slide::before {
+  content: '';
+  position: absolute; bottom: 0; left: 0; right: 0; height: 40%;
+  background: linear-gradient(to top, rgba(10,10,10,.9), transparent);
+  z-index: 1;
+}
+
+/* slide backgrounds using CSS gradients (placeholder art) */
+.slide:nth-child(1) .slide-bg { background-image: linear-gradient(135deg,#1a1208 0%,#2a1f0e 30%,#1c1712 70%,#0e0c09 100%); }
+.slide:nth-child(2) .slide-bg { background-image: linear-gradient(135deg,#0a0f14 0%,#101820 40%,#0d1520 70%,#070c10 100%); }
+.slide:nth-child(3) .slide-bg { background-image: linear-gradient(135deg,#100a0a 0%,#1e1010 40%,#140d0d 70%,#0a0606 100%); }
+.slide:nth-child(4) .slide-bg { background-image: linear-gradient(135deg,#081014 0%,#0e1820 40%,#0a1318 70%,#060b0e 100%); }
+.slide:nth-child(5) .slide-bg { background-image: linear-gradient(135deg,#0f0f0a 0%,#1c1c10 40%,#141408 70%,#0a0a06 100%); }
+
+/* Decorative architectural lines on slides */
+.slide-lines {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden;
+}
+.slide-lines::before {
+  content: '';
+  position: absolute; top: 0; right: 20%; width: 1px; height: 100%;
+  background: linear-gradient(to bottom, transparent, rgba(201,169,110,.15), transparent);
+}
+.slide-lines::after {
+  content: '';
+  position: absolute; top: 30%; left: 0; right: 0; height: 1px;
+  background: linear-gradient(to right, transparent 60%, rgba(201,169,110,.12) 80%, transparent 100%);
+}
+
+/* Slide geometric accent */
+.slide-accent {
+  position: absolute; right: 10%; top: 50%; transform: translateY(-50%);
+  z-index: 3; pointer-events: none;
+  width: 200px; height: 200px;
+  border: 1px solid rgba(201,169,110,.12);
+  border-radius: 50%;
+  animation: spin-slow 20s linear infinite;
+}
+.slide-accent::after {
+  content: '';
+  position: absolute; inset: 20px;
+  border: 1px solid rgba(201,169,110,.08);
+  border-radius: 50%;
+  animation: spin-slow 12s linear infinite reverse;
+}
+@keyframes spin-slow { to { transform: translateY(-50%) rotate(360deg); } }
+
+.hero-content {
+  position: absolute; z-index: 10;
+  bottom: 12%; left: 8%;
+  max-width: 600px;
+}
+
+.slide-counter {
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: .3em;
+  color: var(--gold);
+  margin-bottom: 24px;
+  display: flex; align-items: center; gap: 12px;
+}
+.slide-counter::before {
+  content: '';
+  display: block; width: 40px; height: 1px;
+  background: var(--gold);
+}
+
+.hero-tag {
+  font-size: 10px; font-weight: 500;
+  letter-spacing: .28em; text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity .7s .1s var(--ease-expo), transform .7s .1s var(--ease-expo);
+}
+.slide.active .hero-tag { opacity: 1; transform: translateY(0); }
+
+.hero-title {
+  font-family: var(--serif);
+  font-size: clamp(42px, 6vw, 88px);
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: .02em;
+  color: var(--white);
+  margin-bottom: 20px;
+  opacity: 0; transform: translateY(30px);
+  transition: opacity .8s .25s var(--ease-expo), transform .8s .25s var(--ease-expo);
+}
+.slide.active .hero-title { opacity: 1; transform: translateY(0); }
+
+.hero-desc {
+  font-size: 14px; font-weight: 300;
+  line-height: 1.7;
+  color: var(--white-dim);
+  margin-bottom: 32px;
+  max-width: 420px;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity .7s .4s var(--ease-expo), transform .7s .4s var(--ease-expo);
+}
+.slide.active .hero-desc { opacity: 1; transform: translateY(0); }
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 10px; font-weight: 500;
+  letter-spacing: .22em; text-transform: uppercase;
+  color: var(--obsidian);
+  background: var(--gold);
+  padding: 14px 32px;
+  position: relative;
+  overflow: hidden;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity .7s .55s var(--ease-expo), transform .7s .55s var(--ease-expo), color .3s;
+}
+.slide.active .btn-primary { opacity: 1; transform: translateY(0); }
+.btn-primary::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--white);
+  transform: translateX(-101%);
+  transition: transform .4s var(--ease-expo);
+}
+.btn-primary:hover::before { transform: translateX(0); }
+.btn-primary span { position: relative; z-index: 1; }
+.btn-arrow {
+  position: relative; z-index: 1;
+  font-size: 16px;
+  transition: transform .3s var(--ease-expo);
+}
+.btn-primary:hover .btn-arrow { transform: translateX(4px); }
+
+/* Hero controls */
+.hero-controls {
+  position: absolute; bottom: 12%; right: 8%; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+}
+.slide-dots {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.dot {
+  width: 2px; height: 20px;
+  background: rgba(245,243,239,.25);
+  border-radius: 2px;
+  transition: background .4s, height .4s;
+  cursor: none;
+}
+.dot.active { background: var(--gold); height: 36px; }
+
+.play-btn {
+  width: 44px; height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--white-dim);
+  font-size: 14px;
+  transition: border-color .3s, color .3s, transform .3s;
+}
+.play-btn:hover { border-color: var(--gold); color: var(--gold); transform: scale(1.1); }
+
+/* Progress bar */
+.hero-progress {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 2px; z-index: 10;
+  background: var(--line);
+}
+.hero-progress-bar {
+  height: 100%; background: var(--gold);
+  width: 0;
+  transition: width 0s;
+}
+.hero-progress-bar.animating {
+  width: 100%;
+  transition: width 5s linear;
+}
+
+/* ─── SECTION BASE ────────────────────────────────────────────── */
+section { position: relative; overflow: hidden; }
+
+.section-label {
+  font-size: 9px; font-weight: 500;
+  letter-spacing: .32em; text-transform: uppercase;
+  color: var(--gold);
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 20px;
+}
+.section-label::after {
+  content: '';
+  display: block; width: 48px; height: 1px;
+  background: var(--gold);
+}
+
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity .9s var(--ease-expo), transform .9s var(--ease-expo);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: .12s; }
+.reveal-delay-2 { transition-delay: .24s; }
+.reveal-delay-3 { transition-delay: .36s; }
+.reveal-delay-4 { transition-delay: .48s; }
+
+/* ─── FINISHED FACILITIES ────────────────────────────────────── */
+#facilities {
+  padding: 120px 0;
+  background: var(--charcoal);
+}
+
+.facilities-header {
+  padding: 0 8%;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 64px;
+}
+.facilities-heading {
+  font-family: var(--serif);
+  font-size: clamp(36px, 5vw, 72px);
+  font-weight: 300;
+  letter-spacing: .04em;
+  line-height: 1;
+}
+.facilities-intro {
+  max-width: 360px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--silver);
+  text-align: right;
+}
+
+/* Horizontal scroll track */
+.facilities-track-outer {
+  overflow: hidden;
+  padding-bottom: 24px;
+}
+.facilities-track {
+  display: flex; gap: 24px;
+  padding: 0 8%;
+  transition: transform .6s var(--ease-expo);
+  will-change: transform;
+}
+
+.facility-card {
+  flex: 0 0 clamp(280px, 32vw, 440px);
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  aspect-ratio: 3/4;
+  cursor: none;
+}
+
+.facility-card-bg {
+  position: absolute; inset: 0;
+  background-size: cover; background-position: center;
+  transition: transform .7s var(--ease-expo);
+}
+.facility-card:hover .facility-card-bg { transform: scale(1.06); }
+
+.facility-card-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(10,10,10,.9) 0%, rgba(10,10,10,.2) 60%, transparent 100%);
+  transition: opacity .4s;
+}
+.facility-card:hover .facility-card-overlay { opacity: 1.3; }
+
+.facility-card-number {
+  position: absolute; top: 24px; left: 24px;
+  font-family: var(--serif);
+  font-size: 13px; font-style: italic;
+  color: var(--gold);
+  letter-spacing: .1em;
+}
+
+.facility-card-content {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 32px;
+  transform: translateY(10px);
+  transition: transform .5s var(--ease-expo);
+}
+.facility-card:hover .facility-card-content { transform: translateY(0); }
+
+.facility-card-name {
+  font-family: var(--serif);
+  font-size: 28px; font-weight: 400;
+  letter-spacing: .06em;
+  margin-bottom: 12px;
+  color: var(--white);
+}
+
+.facility-card-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 9px; font-weight: 500;
+  letter-spacing: .22em; text-transform: uppercase;
+  color: var(--gold);
+  border-bottom: 1px solid rgba(201,169,110,.3);
+  padding-bottom: 4px;
+  transform: translateY(8px); opacity: 0;
+  transition: transform .4s .1s var(--ease-expo), opacity .4s .1s;
+}
+.facility-card:hover .facility-card-btn { transform: translateY(0); opacity: 1; }
+
+/* Facility colors */
+.facility-card:nth-child(1) .facility-card-bg { background: linear-gradient(160deg,#1a1208,#0e0c09,#1c1208); }
+.facility-card:nth-child(2) .facility-card-bg { background: linear-gradient(160deg,#0a0f14,#0d1520,#0a0c10); }
+.facility-card:nth-child(3) .facility-card-bg { background: linear-gradient(160deg,#100a0a,#1a0e0e,#0e0808); }
+.facility-card:nth-child(4) .facility-card-bg { background: linear-gradient(160deg,#080e12,#0c1418,#060a0e); }
+.facility-card:nth-child(5) .facility-card-bg { background: linear-gradient(160deg,#0c0c08,#141408,#0a0a06); }
+
+.facility-card-detail {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+}
+.facility-card-detail::before {
+  content: attr(data-name);
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%) rotate(-30deg);
+  font-family: var(--serif);
+  font-size: 80px; font-weight: 300; font-style: italic;
+  color: rgba(201,169,110,.05);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Track nav */
+.track-nav {
+  display: flex; gap: 16px;
+  padding: 0 8%; margin-top: 32px;
+}
+.track-nav-btn {
+  width: 48px; height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: var(--white-dim);
+  transition: border-color .3s, color .3s, background .3s;
+}
+.track-nav-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,169,110,.06); }
+
+/* ─── ABOUT SECTION ──────────────────────────────────────────── */
+#about {
+  padding: 140px 0;
+  background: var(--obsidian);
+}
+
+.about-inner {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0; min-height: 600px;
+}
+
+.about-left {
+  padding: 0 8% 0 8%;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.about-since {
+  font-family: var(--serif);
+  font-size: 120px; font-weight: 300; font-style: italic;
+  color: rgba(201,169,110,.08);
+  line-height: 1;
+  margin-bottom: -40px;
+}
+.about-heading {
+  font-family: var(--serif);
+  font-size: clamp(36px, 4vw, 60px);
+  font-weight: 300;
+  letter-spacing: .04em;
+  margin-bottom: 28px;
+  color: var(--white);
+}
+.about-text {
+  font-size: 14px; line-height: 1.9;
+  color: var(--silver);
+  margin-bottom: 36px;
+  max-width: 440px;
+}
+.about-text strong { color: var(--white); font-weight: 400; }
+
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 10px; font-weight: 500;
+  letter-spacing: .22em; text-transform: uppercase;
+  border: 1px solid var(--line);
+  padding: 14px 32px;
+  color: var(--white);
+  position: relative; overflow: hidden;
+  transition: color .4s, border-color .4s;
+}
+.btn-outline::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: var(--gold);
+  transform: translateX(-101%);
+  transition: transform .4s var(--ease-expo);
+}
+.btn-outline:hover::before { transform: translateX(0); }
+.btn-outline:hover { color: var(--obsidian); border-color: var(--gold); }
+.btn-outline span { position: relative; z-index: 1; }
+
+.about-right {
+  position: relative;
+  overflow: hidden;
+}
+.about-images {
+  display: grid; grid-template-rows: 1fr 1fr;
+  height: 100%; gap: 2px;
+}
+.about-img {
+  position: relative; overflow: hidden;
+  background: var(--surface);
+}
+.about-img-bg {
+  position: absolute; inset: 0;
+  background-size: cover; background-position: center;
+  transition: transform .8s var(--ease-expo);
+}
+.about-img:hover .about-img-bg { transform: scale(1.04); }
+.about-img:nth-child(1) .about-img-bg { background: linear-gradient(140deg,#1a1410,#12100c,#1c1810); }
+.about-img:nth-child(2) .about-img-bg { background: linear-gradient(140deg,#0d1218,#0a0f14,#0e1318); }
+
+/* About stats */
+.about-stats {
+  display: flex; gap: 0;
+  border-top: 1px solid var(--line);
+  margin-top: 48px; padding-top: 40px;
+}
+.stat {
+  flex: 1;
+  padding-right: 32px;
+  border-right: 1px solid var(--line);
+  margin-right: 32px;
+}
+.stat:last-child { border-right: none; margin-right: 0; }
+.stat-num {
+  font-family: var(--serif);
+  font-size: 48px; font-weight: 300;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.stat-label {
+  font-size: 10px; font-weight: 500;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: var(--silver);
+}
+
+/* ─── REPUTATION SECTION ─────────────────────────────────────── */
+#reputation {
+  padding: 160px 8%;
+  background: var(--charcoal);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Big watermark text */
+#reputation::before {
+  content: 'INOR';
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--serif);
+  font-size: 30vw; font-weight: 300;
+  color: rgba(201,169,110,.025);
+  letter-spacing: .1em;
+  pointer-events: none;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.reputation-inner { position: relative; z-index: 2; max-width: 980px; }
+
+.reputation-heading {
+  font-family: var(--serif);
+  font-size: clamp(48px, 7vw, 112px);
+  font-weight: 300;
+  letter-spacing: .02em;
+  line-height: 1.0;
+  color: var(--white);
+  margin-bottom: 48px;
+}
+.reputation-heading em {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.reputation-line {
+  display: flex; align-items: flex-start; gap: 48px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+.reputation-text {
+  flex: 1;
+  font-size: 16px; line-height: 1.85;
+  color: var(--silver);
+  font-weight: 300;
+}
+.reputation-quote {
+  flex: 0 0 280px;
+  font-family: var(--serif);
+  font-size: 22px; font-style: italic;
+  font-weight: 300;
+  color: var(--white-dim);
+  line-height: 1.5;
+  border-left: 2px solid var(--gold);
+  padding-left: 24px;
+}
+
+/* ─── PROPERTIES TICKER ─────────────────────────────────────── */
+#ticker {
+  padding: 24px 0;
+  background: var(--gold);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ticker-inner {
+  display: inline-flex; gap: 0;
+  animation: ticker-scroll 20s linear infinite;
+}
+.ticker-item {
+  display: inline-flex; align-items: center; gap: 32px;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: .24em; text-transform: uppercase;
+  color: var(--obsidian);
+  padding: 0 48px;
+}
+.ticker-dot {
+  width: 4px; height: 4px;
+  background: var(--obsidian);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ─── FOOTER ─────────────────────────────────────────────────── */
+footer {
+  background: var(--obsidian);
+  padding: 80px 8% 40px;
+  border-top: 1px solid var(--line);
+  position: relative; overflow: hidden;
+}
+
+footer::before {
+  content: 'INOR';
+  position: absolute; bottom: -60px; right: -40px;
+  font-family: var(--serif);
+  font-size: 200px; font-weight: 300;
+  color: rgba(201,169,110,.04);
+  letter-spacing: .1em;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.footer-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 60px; margin-bottom: 80px;
+}
+
+.footer-brand .logo {
+  font-size: 32px; display: inline-block; margin-bottom: 20px;
+}
+.footer-brand p {
+  font-size: 13px; line-height: 1.8; color: var(--silver);
+  max-width: 280px;
+}
+
+.footer-col h4 {
+  font-size: 9px; font-weight: 500;
+  letter-spacing: .26em; text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 12px;
+}
+.footer-col h4::after {
+  content: ''; flex: 1; height: 1px; background: var(--line);
+}
+.footer-col ul { list-style: none; }
+.footer-col ul li {
+  margin-bottom: 10px;
+}
+.footer-col ul li a {
+  font-size: 12px; color: var(--silver);
+  transition: color .25s;
+  position: relative;
+  display: inline-block;
+}
+.footer-col ul li a::after {
+  content: '';
+  position: absolute; bottom: -1px; left: 0;
+  width: 0; height: 1px;
+  background: var(--gold);
+  transition: width .3s var(--ease-expo);
+}
+.footer-col ul li a:hover { color: var(--white); }
+.footer-col ul li a:hover::after { width: 100%; }
+
+.footer-contact-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  margin-bottom: 14px;
+}
+.footer-contact-icon {
+  font-size: 12px; color: var(--gold); margin-top: 2px; flex-shrink: 0;
+  width: 16px;
+}
+.footer-contact-text {
+  font-size: 12px; color: var(--silver); line-height: 1.6;
+}
+.footer-contact-text a {
+  color: var(--silver);
+  transition: color .25s;
+  position: relative;
+}
+.footer-contact-text a::after {
+  content: '';
+  position: absolute; bottom: -1px; left: 0;
+  width: 0; height: 1px;
+  background: var(--gold);
+  transition: width .3s var(--ease-expo);
+}
+.footer-contact-text a:hover { color: var(--gold); }
+.footer-contact-text a:hover::after { width: 100%; }
+
+.footer-bottom {
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.footer-copy {
+  font-size: 11px; color: var(--silver);
+  letter-spacing: .08em;
+}
+.scroll-top {
+  width: 44px; height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--silver);
+  font-size: 16px;
+  transition: border-color .3s, color .3s, transform .3s;
+}
+.scroll-top:hover {
+  border-color: var(--gold); color: var(--gold);
+  transform: translateY(-4px);
+}
+
+/* ─── PAGE LOADER ────────────────────────────────────────────── */
+#loader {
+  position: fixed; inset: 0; z-index: 10000;
+  background: var(--obsidian);
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 24px;
+  transition: opacity .6s .1s var(--ease-expo), visibility .6s .1s;
+}
+#loader.done { opacity: 0; visibility: hidden; }
+.loader-logo {
+  font-family: var(--serif);
+  font-size: 52px; font-weight: 300;
+  letter-spacing: .35em;
+  color: var(--white);
+  animation: loader-pulse 1.6s ease-in-out infinite;
+}
+@keyframes loader-pulse {
+  0%, 100% { opacity: .2; }
+  50% { opacity: 1; }
+}
+.loader-bar-outer {
+  width: 200px; height: 1px;
+  background: var(--line);
+}
+.loader-bar-inner {
+  height: 100%; background: var(--gold);
+  width: 0; transition: width 1.8s var(--ease-expo);
+}
+
+/* ─── MOBILE ──────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  header { padding: 0 24px; }
+  nav { gap: 20px; }
+  .nav-item { font-size: 10px; letter-spacing: .12em; }
+  .facilities-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .facilities-intro { text-align: left; }
+  .about-inner { grid-template-columns: 1fr; }
+  .about-right { height: 400px; }
+  .about-images { grid-template-rows: 1fr; }
+  .about-images .about-img:last-child { display: none; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .reputation-line { flex-direction: column; gap: 24px; }
+  .reputation-quote { flex: none; }
+  body { cursor: auto; }
+  #cursor { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- PAGE LOADER -->
+<div id="loader">
+  <div class="loader-logo">INOR</div>
+  <div class="loader-bar-outer">
+    <div class="loader-bar-inner" id="loader-bar"></div>
+  </div>
+</div>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor">
+  <div id="cursor-ring"></div>
+  <div id="cursor-dot"></div>
+  <div id="cursor-label" id="cursor-label">DRAG</div>
+</div>
+
+<!-- ─── HEADER ─────────────────────────────────────────────────── -->
+<header id="header">
+  <a href="#" class="logo">INOR</a>
+
+  <nav id="nav">
+    <a href="#" class="nav-item" data-i18n="nav.home">Home</a>
+
+    <div class="nav-group">
+      <a href="#about" class="nav-item" data-i18n="nav.about">About Us</a>
+    </div>
+
+    <div class="nav-group">
+      <a href="#" class="nav-item" data-i18n="nav.rental">Rental ▾</a>
+      <div class="dropdown">
+        <a href="#">PANKOVSKYI</a>
+        <a href="#">FABULA PLACET</a>
+        <a href="#">VOLODYMYRSKA 101</a>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <a href="#facilities" class="nav-item" data-i18n="nav.facilities">Facilities ▾</a>
+      <div class="dropdown">
+        <a href="#">DYNASTY</a>
+        <a href="#">PANKOVSKYI</a>
+        <a href="#">GRAND-PRIX</a>
+        <a href="#">GRAND-PRIX OPENAIR</a>
+        <a href="#">Delegation EU</a>
+        <a href="#">FABULA</a>
+        <a href="#">TECHNO LOFT</a>
+        <a href="#">HERITAGE</a>
+        <a href="#">AQUAMARIN</a>
+      </div>
+    </div>
+
+    <a href="#footer" class="nav-item" data-i18n="nav.contacts">Contacts</a>
+  </nav>
+
+  <div class="lang-toggle">
+    <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" data-lang="ua" onclick="setLang('ua')">UA</button>
+  </div>
+</header>
+
+<!-- ─── HERO ───────────────────────────────────────────────────── -->
+<section id="hero">
+
+  <!-- SLIDE 1 -->
+  <div class="slide active">
+    <div class="slide-bg"></div>
+    <div class="slide-lines"></div>
+    <div class="slide-accent"></div>
+    <div class="facility-card-detail" data-name="DYNASTY"></div>
+  </div>
+
+  <!-- SLIDE 2 -->
+  <div class="slide">
+    <div class="slide-bg"></div>
+    <div class="slide-lines"></div>
+    <div class="slide-accent"></div>
+  </div>
+
+  <!-- SLIDE 3 -->
+  <div class="slide">
+    <div class="slide-bg"></div>
+    <div class="slide-lines"></div>
+    <div class="slide-accent"></div>
+  </div>
+
+  <!-- SLIDE 4 -->
+  <div class="slide">
+    <div class="slide-bg"></div>
+    <div class="slide-lines"></div>
+    <div class="slide-accent"></div>
+  </div>
+
+  <!-- SLIDE 5 -->
+  <div class="slide">
+    <div class="slide-bg"></div>
+    <div class="slide-lines"></div>
+    <div class="slide-accent"></div>
+  </div>
+
+  <!-- Hero content (updates dynamically) -->
+  <div class="hero-content">
+    <div class="slide-counter">
+      <span id="counter-cur">01</span> / <span id="counter-tot">05</span>
+    </div>
+    <div class="hero-tag" data-i18n="hero.tag">Premium Real Estate · Kyiv</div>
+    <h1 class="hero-title" id="hero-title">DYNASTY</h1>
+    <p class="hero-desc" id="hero-desc" data-i18n-id="hero.desc.0">A landmark of refined architecture and premium commercial space in the heart of Kyiv.</p>
+    <a href="#" class="btn-primary">
+      <span data-i18n="hero.readmore">Read more</span>
+      <span class="btn-arrow">→</span>
+    </a>
+  </div>
+
+  <!-- Controls -->
+  <div class="hero-controls">
+    <div class="slide-dots" id="slide-dots"></div>
+    <button class="play-btn" id="play-btn" title="Play/Pause">⏸</button>
+  </div>
+
+  <div class="hero-progress">
+    <div class="hero-progress-bar" id="progress-bar"></div>
+  </div>
+</section>
+
+<!-- ─── TICKER ─────────────────────────────────────────────────── -->
+<div id="ticker">
+  <div class="ticker-inner">
+    <!-- duplicated for seamless loop -->
+    <span class="ticker-item">DYNASTY<span class="ticker-dot"></span></span>
+    <span class="ticker-item">PANKOVSKYI<span class="ticker-dot"></span></span>
+    <span class="ticker-item">GRAND-PRIX<span class="ticker-dot"></span></span>
+    <span class="ticker-item">AQUAMARIN<span class="ticker-dot"></span></span>
+    <span class="ticker-item">FABULA<span class="ticker-dot"></span></span>
+    <span class="ticker-item">HERITAGE<span class="ticker-dot"></span></span>
+    <span class="ticker-item">TECHNO LOFT<span class="ticker-dot"></span></span>
+    <span class="ticker-item">DELEGATION EU<span class="ticker-dot"></span></span>
+    <span class="ticker-item">DYNASTY<span class="ticker-dot"></span></span>
+    <span class="ticker-item">PANKOVSKYI<span class="ticker-dot"></span></span>
+    <span class="ticker-item">GRAND-PRIX<span class="ticker-dot"></span></span>
+    <span class="ticker-item">AQUAMARIN<span class="ticker-dot"></span></span>
+    <span class="ticker-item">FABULA<span class="ticker-dot"></span></span>
+    <span class="ticker-item">HERITAGE<span class="ticker-dot"></span></span>
+    <span class="ticker-item">TECHNO LOFT<span class="ticker-dot"></span></span>
+    <span class="ticker-item">DELEGATION EU<span class="ticker-dot"></span></span>
+  </div>
+</div>
+
+<!-- ─── FACILITIES ─────────────────────────────────────────────── -->
+<section id="facilities">
+  <div class="facilities-header">
+    <div>
+      <div class="section-label reveal" data-i18n="facilities.label">Our Properties</div>
+      <h2 class="facilities-heading reveal reveal-delay-1" data-i18n="facilities.heading">Finished<br>Facilities</h2>
+    </div>
+    <p class="facilities-intro reveal reveal-delay-2" data-i18n="facilities.intro">
+      Each property is a testament to our commitment to architectural excellence and premium quality in commercial real estate.
+    </p>
+  </div>
+
+  <div class="facilities-track-outer" id="track-outer">
+    <div class="facilities-track" id="track">
+
+      <div class="facility-card reveal" data-drag>
+        <div class="facility-card-bg"></div>
+        <div class="facility-card-overlay"></div>
+        <div class="facility-card-detail" data-name="DYNASTY"></div>
+        <div class="facility-card-number">01</div>
+        <div class="facility-card-content">
+          <div class="facility-card-name">DYNASTY</div>
+          <div class="facility-card-btn"><span>Explore</span> →</div>
+        </div>
+      </div>
+
+      <div class="facility-card reveal reveal-delay-1" data-drag>
+        <div class="facility-card-bg"></div>
+        <div class="facility-card-overlay"></div>
+        <div class="facility-card-detail" data-name="PANKOVSKYI"></div>
+        <div class="facility-card-number">02</div>
+        <div class="facility-card-content">
+          <div class="facility-card-name">PANKOVSKYI</div>
+          <div class="facility-card-btn"><span>Explore</span> →</div>
+        </div>
+      </div>
+
+      <div class="facility-card reveal reveal-delay-2" data-drag>
+        <div class="facility-card-bg"></div>
+        <div class="facility-card-overlay"></div>
+        <div class="facility-card-detail" data-name="GRAND-PRIX"></div>
+        <div class="facility-card-number">03</div>
+        <div class="facility-card-content">
+          <div class="facility-card-name">GRAND-PRIX</div>
+          <div class="facility-card-btn"><span>Explore</span> →</div>
+        </div>
+      </div>
+
+      <div class="facility-card reveal reveal-delay-3" data-drag>
+        <div class="facility-card-bg"></div>
+        <div class="facility-card-overlay"></div>
+        <div class="facility-card-detail" data-name="AQUAMARIN"></div>
+        <div class="facility-card-number">04</div>
+        <div class="facility-card-content">
+          <div class="facility-card-name">AQUAMARIN</div>
+          <div class="facility-card-btn"><span>Explore</span> →</div>
+        </div>
+      </div>
+
+      <div class="facility-card reveal reveal-delay-4" data-drag>
+        <div class="facility-card-bg"></div>
+        <div class="facility-card-overlay"></div>
+        <div class="facility-card-detail" data-name="DELEGATION EU"></div>
+        <div class="facility-card-number">05</div>
+        <div class="facility-card-content">
+          <div class="facility-card-name">Delegation EU</div>
+          <div class="facility-card-btn"><span>Explore</span> →</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="track-nav">
+    <button class="track-nav-btn" id="track-prev" title="Previous">←</button>
+    <button class="track-nav-btn" id="track-next" title="Next">→</button>
+  </div>
+</section>
+
+<!-- ─── ABOUT ──────────────────────────────────────────────────── -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-left">
+      <div class="about-since reveal">1990</div>
+      <div class="section-label reveal" data-i18n="about.label">Our Story</div>
+      <h2 class="about-heading reveal reveal-delay-1" data-i18n="about.heading">About<br>INOR</h2>
+      <p class="about-text reveal reveal-delay-2" data-i18n="about.text">
+        Established in <strong>1990</strong>, INOR has grown to become one of Kyiv's most trusted names in premium construction and commercial real estate management. For over three decades, we have shaped the city's architectural landscape with properties that define excellence.
+      </p>
+      <a href="#" class="btn-outline reveal reveal-delay-3">
+        <span data-i18n="about.readmore">Read More</span>
+        <span>→</span>
+      </a>
+
+      <div class="about-stats reveal reveal-delay-4">
+        <div class="stat">
+          <div class="stat-num">35+</div>
+          <div class="stat-label" data-i18n="about.stat1">Years of Excellence</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">9</div>
+          <div class="stat-label" data-i18n="about.stat2">Flagship Properties</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">1</div>
+          <div class="stat-label" data-i18n="about.stat3">City. Kyiv</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-right">
+      <div class="about-images">
+        <div class="about-img">
+          <div class="about-img-bg"></div>
+        </div>
+        <div class="about-img">
+          <div class="about-img-bg"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── REPUTATION ─────────────────────────────────────────────── -->
+<section id="reputation">
+  <div class="reputation-inner">
+    <div class="section-label reveal" data-i18n="rep.label">Our Values</div>
+    <h2 class="reputation-heading reveal reveal-delay-1">
+      <span data-i18n="rep.heading1">Our</span> <em data-i18n="rep.heading2">Reputation</em><br>
+      <span data-i18n="rep.heading3">is our main</span><br>
+      <span data-i18n="rep.heading4">asset</span>
+    </h2>
+
+    <div class="reputation-line">
+      <p class="reputation-text reveal reveal-delay-2" data-i18n="rep.text">
+        Reputation is the foundation upon which INOR was built and continues to grow. Every project, every partnership, and every decision we make is guided by an unwavering commitment to integrity, quality, and long-term value creation. We do not chase trends — we set standards. Our clients trust us because we have earned that trust, year after year, through consistent delivery of exceptional results in Kyiv's premium commercial real estate market.
+      </p>
+      <blockquote class="reputation-quote reveal reveal-delay-3" data-i18n="rep.quote">
+        "Excellence is not a destination — it is a continuous journey, and INOR has been on it since 1990."
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─────────────────────────────────────────────────── -->
+<footer id="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo">INOR</a>
+      <p data-i18n="footer.brand">Premium construction and commercial real estate management in Kyiv, Ukraine. Delivering excellence since 1990.</p>
+    </div>
+
+    <div class="footer-col">
+      <h4 data-i18n="footer.nav">Navigation</h4>
+      <ul>
+        <li><a href="#" data-i18n="nav.home">Home</a></li>
+        <li><a href="#about" data-i18n="nav.about">About Us</a></li>
+        <li><a href="#facilities" data-i18n="nav.facilities">Facilities</a></li>
+        <li><a href="#footer" data-i18n="nav.contacts">Contacts</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4 data-i18n="footer.properties">Properties</h4>
+      <ul>
+        <li><a href="#">DYNASTY</a></li>
+        <li><a href="#">PANKOVSKYI</a></li>
+        <li><a href="#">GRAND-PRIX</a></li>
+        <li><a href="#">AQUAMARIN</a></li>
+        <li><a href="#">FABULA</a></li>
+        <li><a href="#">HERITAGE</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4 data-i18n="footer.contact">Contact</h4>
+      <div class="footer-contact-item">
+        <span class="footer-contact-icon">⌖</span>
+        <div class="footer-contact-text">
+          Kyiv, 101 Volodymyrska str.,<br>building 2
+        </div>
+      </div>
+      <div class="footer-contact-item">
+        <span class="footer-contact-icon">✆</span>
+        <div class="footer-contact-text">
+          <a href="tel:+380441234567">+38 (044) 123-45-67</a>
+        </div>
+      </div>
+      <div class="footer-contact-item">
+        <span class="footer-contact-icon">✉</span>
+        <div class="footer-contact-text">
+          <a href="mailto:info@inor.ua">info@inor.ua</a>
+        </div>
+      </div>
+      <div class="footer-contact-item">
+        <span class="footer-contact-icon">⊠</span>
+        <div class="footer-contact-text">
+          Fax: +38 (044) 123-45-68
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p class="footer-copy" data-i18n="footer.copy">© 2024 INOR. All rights reserved.</p>
+    <button class="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
+  </div>
+</footer>
+
+<!-- ─── JAVASCRIPT ─────────────────────────────────────────────── -->
+<script>
+// ── i18n DICTIONARY ─────────────────────────────────────────────
+const translations = {
+  en: {
+    "nav.home":        "Home",
+    "nav.about":       "About Us",
+    "nav.rental":      "Rental ▾",
+    "nav.facilities":  "Facilities ▾",
+    "nav.contacts":    "Contacts",
+    "hero.tag":        "Premium Real Estate · Kyiv",
+    "hero.readmore":   "Read More",
+    "hero.desc.0":     "A landmark of refined architecture and premium commercial space in the heart of Kyiv.",
+    "hero.desc.1":     "Where classical proportions meet contemporary interiors — a statement in urban real estate.",
+    "hero.desc.2":     "An icon of prestige and performance, redefining the standard for premium office environments.",
+    "hero.desc.3":     "Panoramic elegance along Kyiv's waterfront — the pinnacle of commercial real estate.",
+    "hero.desc.4":     "A distinguished address hosting international institutions of the highest calibre.",
+    "facilities.label":   "Our Properties",
+    "facilities.heading": "Finished\nFacilities",
+    "facilities.intro":   "Each property is a testament to our commitment to architectural excellence and premium quality in commercial real estate.",
+    "about.label":    "Our Story",
+    "about.heading":  "About\nINOR",
+    "about.text":     "Established in 1990, INOR has grown to become one of Kyiv's most trusted names in premium construction and commercial real estate management. For over three decades, we have shaped the city's architectural landscape with properties that define excellence.",
+    "about.readmore": "Read More",
+    "about.stat1":    "Years of Excellence",
+    "about.stat2":    "Flagship Properties",
+    "about.stat3":    "City. Kyiv",
+    "rep.label":    "Our Values",
+    "rep.heading1": "Our",
+    "rep.heading2": "Reputation",
+    "rep.heading3": "is our main",
+    "rep.heading4": "asset",
+    "rep.text":     "Reputation is the foundation upon which INOR was built and continues to grow. Every project, every partnership, and every decision we make is guided by an unwavering commitment to integrity, quality, and long-term value creation. We do not chase trends — we set standards. Our clients trust us because we have earned that trust, year after year, through consistent delivery of exceptional results in Kyiv's premium commercial real estate market.",
+    "rep.quote":    "\"Excellence is not a destination — it is a continuous journey, and INOR has been on it since 1990.\"",
+    "footer.brand": "Premium construction and commercial real estate management in Kyiv, Ukraine. Delivering excellence since 1990.",
+    "footer.nav":   "Navigation",
+    "footer.properties": "Properties",
+    "footer.contact": "Contact",
+    "footer.copy":  "© 2024 INOR. All rights reserved.",
+  },
+  ua: {
+    "nav.home":        "Головна",
+    "nav.about":       "Про нас",
+    "nav.rental":      "Оренда ▾",
+    "nav.facilities":  "Об'єкти ▾",
+    "nav.contacts":    "Контакти",
+    "hero.tag":        "Преміальна нерухомість · Київ",
+    "hero.readmore":   "Детальніше",
+    "hero.desc.0":     "Знакова архітектура та преміальні комерційні приміщення в серці Києва.",
+    "hero.desc.1":     "Де класичні пропорції поєднуються з сучасними інтер'єрами — заяву в міській нерухомості.",
+    "hero.desc.2":     "Символ престижу та ефективності, що переосмислює стандарти преміальних офісів.",
+    "hero.desc.3":     "Панорамна елегантність на набережній Києва — вершина комерційної нерухомості.",
+    "hero.desc.4":     "Представницька адреса для міжнародних установ найвищого рівня.",
+    "facilities.label":   "Наші об'єкти",
+    "facilities.heading": "Завершені\nОб'єкти",
+    "facilities.intro":   "Кожен об'єкт — свідчення нашої відданості архітектурній досконалості та преміальній якості.",
+    "about.label":    "Наша Історія",
+    "about.heading":  "Про\nІНОР",
+    "about.text":     "Заснована у 1990 році, ІНОР стала одним із найбільш авторитетних імен Києва у преміальному будівництві та управлінні комерційною нерухомістю. Понад три десятиліття ми формуємо архітектурний ландшафт міста з об'єктами, що визначають досконалість.",
+    "about.readmore": "Детальніше",
+    "about.stat1":    "Роки досконалості",
+    "about.stat2":    "Флагманські об'єкти",
+    "about.stat3":    "Місто. Київ",
+    "rep.label":    "Наші Цінності",
+    "rep.heading1": "Наша",
+    "rep.heading2": "Репутація",
+    "rep.heading3": "— наш головний",
+    "rep.heading4": "актив",
+    "rep.text":     "Репутація — це фундамент, на якому збудовано ІНОР. Кожен проект, кожне партнерство та кожне рішення керується незмінною відданістю доброчесності, якості та створенню довгострокової цінності. Ми не слідуємо трендам — ми встановлюємо стандарти.",
+    "rep.quote":    "«Досконалість — це не пункт призначення, а безперервна подорож, і ІНОР у ній із 1990 року.»",
+    "footer.brand": "Преміальне будівництво та управління комерційною нерухомістю в Києві, Україна. Досконалість з 1990 року.",
+    "footer.nav":   "Навігація",
+    "footer.properties": "Об'єкти",
+    "footer.contact": "Контакти",
+    "footer.copy":  "© 2024 ІНОР. Усі права захищені.",
+  }
+};
+
+let currentLang = 'en';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (translations[lang][key]) el.textContent = translations[lang][key];
+  });
+  // Update hero desc
+  updateHeroContent(currentSlide);
+}
+
+// Init lang
+setLang('en');
+document.querySelector('[data-lang="en"]').classList.add('active');
+
+// ── LOADER ───────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const bar = document.getElementById('loader-bar');
+  setTimeout(() => { bar.style.width = '100%'; }, 100);
+  setTimeout(() => { document.getElementById('loader').classList.add('done'); }, 2000);
+});
+
+// ── CUSTOM CURSOR ────────────────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+const label = document.getElementById('cursor-label');
+
+let mx = -200, my = -200;
+let rx = -200, ry = -200;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.left = mx + 'px';
+  dot.style.top  = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top  = ry + 'px';
+  label.style.left = rx + 'px';
+  label.style.top  = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .facility-card, .nav-item').forEach(el => {
+  el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+  el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+});
+document.querySelectorAll('[data-drag]').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    document.body.classList.add('cursor-drag');
+    label.textContent = currentLang === 'ua' ? 'ТЯГНИ' : 'DRAG';
+  });
+  el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-drag'));
+});
+
+// ── STICKY HEADER ───────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('header').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ── HERO SLIDER ──────────────────────────────────────────────────
+const slides = document.querySelectorAll('.slide');
+const slideNames = ['DYNASTY', 'PANKOVSKYI', 'GRAND-PRIX', 'AQUAMARIN', 'Delegation EU'];
+const total = slides.length;
+let currentSlide = 0;
+let playing = true;
+let timer = null;
+
+// Build dots
+const dotsContainer = document.getElementById('slide-dots');
+slideNames.forEach((_, i) => {
+  const dot = document.createElement('div');
+  dot.className = 'dot' + (i === 0 ? ' active' : '');
+  dot.addEventListener('click', () => goTo(i));
+  dotsContainer.appendChild(dot);
+});
+
+function updateHeroContent(idx) {
+  // Animate counter
+  const cur = document.getElementById('counter-cur');
+  cur.style.transition = 'none';
+  cur.style.opacity = '0';
+  cur.style.transform = 'translateY(-8px)';
+  setTimeout(() => {
+    cur.textContent = String(idx + 1).padStart(2, '0');
+    cur.style.transition = 'opacity .4s, transform .4s';
+    cur.style.opacity = '1';
+    cur.style.transform = 'translateY(0)';
+  }, 80);
+
+  // Update title & desc
+  document.getElementById('hero-title').textContent = slideNames[idx];
+  const descKey = `hero.desc.${idx}`;
+  const heroDesc = document.getElementById('hero-desc');
+  heroDesc.textContent = translations[currentLang][descKey] || translations.en[descKey];
+}
+
+function goTo(idx) {
+  slides[currentSlide].classList.remove('active');
+  document.querySelectorAll('.dot')[currentSlide].classList.remove('active');
+  currentSlide = idx;
+  slides[currentSlide].classList.add('active');
+  document.querySelectorAll('.dot')[currentSlide].classList.add('active');
+  updateHeroContent(currentSlide);
+  resetProgress();
+}
+
+function next() {
+  goTo((currentSlide + 1) % total);
+}
+
+function resetProgress() {
+  const bar = document.getElementById('progress-bar');
+  bar.classList.remove('animating');
+  bar.style.width = '0';
+  void bar.offsetWidth; // reflow
+  if (playing) {
+    bar.classList.add('animating');
+  }
+}
+
+function startTimer() {
+  clearInterval(timer);
+  timer = setInterval(next, 5000);
+  resetProgress();
+}
+
+function stopTimer() {
+  clearInterval(timer);
+  const bar = document.getElementById('progress-bar');
+  bar.classList.remove('animating');
+}
+
+document.getElementById('play-btn').addEventListener('click', function() {
+  playing = !playing;
+  this.textContent = playing ? '⏸' : '▶';
+  playing ? startTimer() : stopTimer();
+});
+
+startTimer();
+updateHeroContent(0);
+
+// ── DRAG TO SCROLL (Facilities) ──────────────────────────────────
+const track = document.getElementById('track');
+let isDragging = false;
+let startX, scrollLeft;
+
+track.addEventListener('mousedown', e => {
+  isDragging = true;
+  startX = e.pageX - track.offsetLeft;
+  scrollLeft = track.scrollLeft;
+  document.body.style.userSelect = 'none';
+});
+document.addEventListener('mouseup', () => {
+  isDragging = false;
+  document.body.style.userSelect = '';
+});
+document.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  const x = e.pageX - track.offsetLeft;
+  const walk = (x - startX) * 1.5;
+  track.scrollLeft = scrollLeft - walk;
+});
+
+// Track nav buttons
+const cardWidth = () => track.querySelector('.facility-card').offsetWidth + 24;
+document.getElementById('track-prev').addEventListener('click', () => {
+  track.scrollBy({ left: -cardWidth(), behavior: 'smooth' });
+});
+document.getElementById('track-next').addEventListener('click', () => {
+  track.scrollBy({ left: cardWidth(), behavior: 'smooth' });
+});
+
+// Make track scrollable
+track.style.overflowX = 'auto';
+track.style.scrollbarWidth = 'none';
+track.style.msOverflowStyle = 'none';
+const style = document.createElement('style');
+style.textContent = '#track::-webkit-scrollbar{display:none}';
+document.head.appendChild(style);
+
+// ── SCROLL REVEAL ────────────────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── ABOUT IMAGES PARALLAX ────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  const bgs = document.querySelectorAll('.about-img-bg');
+  bgs.forEach(bg => {
+    const rect = bg.closest('.about-img').getBoundingClientRect();
+    const pct = (window.innerHeight - rect.top) / (window.innerHeight + rect.height);
+    const offset = (pct - 0.5) * 30;
+    bg.style.transform = `translateY(${offset}px)`;
+  });
+});
+</script>
+</body>
+</html>
